@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Michele Mielniczuk — Retoucher & Colourist</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tenor+Sans&family=Jost:wght@200;300;400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #F9F8F6;
+    --text: #0C0C0B;
+    --muted: #888;
+    --mid: #555;
+    --border: #E4E2DE;
+    --accent: #A89488;
+    --font-display: 'Tenor Sans', 'Gill Sans', sans-serif;
+    --font-body: 'Jost', system-ui, sans-serif;
+    --nav-h: 80px;
+    --pad: clamp(24px, 5vw, 80px);
+  }
+
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-weight: 300;
+    font-size: 15px;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+  }
+  img { display: block; max-width: 100%; }
+  a { text-decoration: none; color: inherit; }
+  button { background: none; border: none; cursor: pointer; font: inherit; color: inherit; }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; inset: 0 0 auto 0; z-index: 200;
+    height: var(--nav-h);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 var(--pad);
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* Logo block: stacked name + subtitle */
+  .nav-logo-block {
+    display: flex; flex-direction: column; align-items: flex-start;
+    cursor: pointer; line-height: 1.15; gap: 3px;
+  }
+  .nav-logo-name {
+    font-family: var(--font-display);
+    font-size: 13px; letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--text);
+  }
+  .nav-logo-sub {
+    font-family: var(--font-body); font-weight: 300;
+    font-size: 10px; letter-spacing: 0.18em;
+    color: var(--muted); text-transform: none;
+  }
+
+  .nav-right { display: flex; align-items: center; gap: 36px; }
+  .nav-links { display: flex; gap: 32px; list-style: none; align-items: center; }
+  .nav-links button {
+    font-family: var(--font-body); font-weight: 300;
+    font-size: 13px; letter-spacing: 0.04em;
+    color: var(--muted);
+    padding: 4px 0;
+    border-bottom: 1px solid transparent;
+    transition: color 0.2s, border-color 0.2s;
+  }
+  .nav-links button:hover { color: var(--text); }
+  .nav-links button.active { color: var(--text); border-bottom-color: var(--accent); }
+
+  .nav-ig { display: flex; align-items: center; }
+  .nav-ig svg { width: 18px; height: 18px; stroke: var(--muted); fill: none; transition: stroke 0.2s; stroke-width: 1.5; }
+  .nav-ig:hover svg { stroke: var(--text); }
+
+  .nav-mobile-btn { display: none; padding: 4px; }
+  .nav-mobile-btn svg { width: 22px; height: 22px; stroke: var(--text); fill: none; stroke-width: 1.5; }
+
+  /* ── MOBILE MENU ── */
+  .mobile-menu {
+    display: none; position: fixed; inset: var(--nav-h) 0 0 0;
+    background: var(--bg); z-index: 199;
+    flex-direction: column; align-items: center; justify-content: center; gap: 36px;
+    border-top: 1px solid var(--border);
+  }
+  .mobile-menu.open { display: flex; }
+  .mobile-menu button {
+    font-family: var(--font-body); font-weight: 300;
+    font-size: 15px; letter-spacing: 0.1em;
+    color: var(--muted); transition: color 0.2s;
+  }
+  .mobile-menu button:hover { color: var(--text); }
+
+  /* ── PAGE SHELLS ── */
+  .page { display: none; padding-top: var(--nav-h); min-height: 100vh; }
+  .page.active { display: block; animation: fadeIn 0.3s ease; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── MASONRY GRID (portfolio + seen around) ── */
+  .masonry {
+    padding: clamp(16px, 2vw, 28px) clamp(16px, 3vw, 48px) clamp(60px, 8vw, 120px);
+    columns: 3 240px; column-gap: 10px;
+  }
+  .masonry-item {
+    break-inside: avoid; margin-bottom: 10px;
+    position: relative; overflow: hidden; cursor: pointer;
+    background: #e0deda;
+    animation: fadeIn 0.45s ease both;
+  }
+  .masonry-item img {
+    width: 100%; height: auto; display: block;
+    transition: transform 0.7s cubic-bezier(0.25,0.46,0.45,0.94), filter 0.4s ease;
+  }
+  .masonry-item:hover img { transform: scale(1.04); filter: brightness(0.82); }
+  .masonry-overlay {
+    position: absolute; inset: auto 0 0 0;
+    padding: 40px 18px 18px;
+    background: linear-gradient(to top, rgba(0,0,0,0.55) 0%, transparent 100%);
+    opacity: 0; transition: opacity 0.35s ease; pointer-events: none;
+  }
+  .masonry-item:hover .masonry-overlay { opacity: 1; }
+  .masonry-label {
+    font-family: var(--font-body); font-weight: 300;
+    font-size: 11px; letter-spacing: 0.18em;
+    color: rgba(255,255,255,0.95);
+  }
+
+  /* stagger */
+  .masonry-item:nth-child(1)  { animation-delay: 0.04s; }
+  .masonry-item:nth-child(2)  { animation-delay: 0.08s; }
+  .masonry-item:nth-child(3)  { animation-delay: 0.12s; }
+  .masonry-item:nth-child(4)  { animation-delay: 0.16s; }
+  .masonry-item:nth-child(5)  { animation-delay: 0.20s; }
+  .masonry-item:nth-child(6)  { animation-delay: 0.24s; }
+  .masonry-item:nth-child(7)  { animation-delay: 0.28s; }
+  .masonry-item:nth-child(8)  { animation-delay: 0.31s; }
+  .masonry-item:nth-child(9)  { animation-delay: 0.33s; }
+  .masonry-item:nth-child(10) { animation-delay: 0.35s; }
+  .masonry-item:nth-child(11) { animation-delay: 0.37s; }
+  .masonry-item:nth-child(12) { animation-delay: 0.39s; }
+  .masonry-item:nth-child(13) { animation-delay: 0.41s; }
+  .masonry-item:nth-child(14) { animation-delay: 0.43s; }
+  .masonry-item:nth-child(15) { animation-delay: 0.45s; }
+  .masonry-item:nth-child(16) { animation-delay: 0.47s; }
+  .masonry-item:nth-child(17) { animation-delay: 0.49s; }
+
+  /* ── GRADING GRID (2-col, 16:9 thumbnails, name overlay) ── */
+  .grading-grid {
+    padding: clamp(16px, 2vw, 28px) clamp(16px, 3vw, 48px) clamp(60px, 8vw, 120px);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .grade-card {
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    background: #111;
+    aspect-ratio: 16 / 9;
+    animation: fadeIn 0.45s ease both;
+  }
+  .grade-card:nth-child(1) { animation-delay: 0.04s; }
+  .grade-card:nth-child(2) { animation-delay: 0.08s; }
+  .grade-card:nth-child(3) { animation-delay: 0.12s; }
+  .grade-card:nth-child(4) { animation-delay: 0.16s; }
+  .grade-card:nth-child(5) { animation-delay: 0.20s; }
+  .grade-card:nth-child(6) { animation-delay: 0.24s; }
+  .grade-card:nth-child(7) { animation-delay: 0.28s; }
+  .grade-card:nth-child(8) { animation-delay: 0.32s; }
+
+  .grade-card img {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+    transition: transform 0.7s cubic-bezier(0.25,0.46,0.45,0.94), filter 0.4s ease;
+  }
+  .grade-card:hover img {
+    transform: scale(1.04);
+    filter: brightness(0.75);
+  }
+
+  /* subtle dark vignette always present for legibility */
+  .grade-card::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(to top, rgba(0,0,0,0.28) 0%, rgba(0,0,0,0.08) 50%, transparent 100%);
+    pointer-events: none;
+  }
+
+  /* play icon — shown on hover */
+  .grade-card-play {
+    position: absolute; inset: 0; z-index: 2;
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; transition: opacity 0.3s ease; pointer-events: none;
+  }
+  .grade-card:hover .grade-card-play { opacity: 1; }
+  .grade-card-play-btn {
+    width: 48px; height: 48px;
+    border: 1.5px solid rgba(255,255,255,0.75); border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    backdrop-filter: blur(2px);
+  }
+  .grade-card-play-btn svg { width: 16px; height: 16px; fill: rgba(255,255,255,0.9); margin-left: 3px; }
+
+  /* ── GRADING PROJECT PAGE ── */
+  .grade-proj-header {
+    padding: clamp(48px, 6vw, 90px) var(--pad) 0;
+    display: flex; align-items: flex-start; gap: 32px; flex-wrap: wrap;
+  }
+  .grade-proj-back {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--muted); transition: color 0.2s; margin-top: 8px; white-space: nowrap;
+  }
+  .grade-proj-back:hover { color: var(--text); }
+  .grade-proj-back svg { width: 13px; height: 13px; stroke: currentColor; fill: none; stroke-width: 1.5; }
+  .grade-proj-title { flex: 1; min-width: 200px; }
+  .grade-proj-name {
+    font-family: var(--font-display);
+    font-size: clamp(20px, 3.5vw, 38px); letter-spacing: 0.1em; margin-bottom: 20px;
+  }
+  .grade-desc {
+    padding: 0 var(--pad) clamp(32px, 4vw, 48px);
+    display: flex; flex-direction: column; gap: 3px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: clamp(24px, 3vw, 40px);
+    margin-bottom: clamp(24px, 3vw, 40px);
+    max-width: 640px;
+  }
+  .grade-desc-line {
+    font-size: 12px; letter-spacing: 0.06em; color: var(--mid); line-height: 1.8;
+  }
+  .grade-desc-line.label {
+    font-size: 10px; letter-spacing: 0.22em; text-transform: uppercase;
+    color: var(--accent); margin-top: 6px;
+  }
+  .grade-proj-videos {
+    padding: 0 var(--pad) clamp(80px, 10vw, 140px);
+    display: flex; flex-direction: column; gap: 24px;
+    max-width: 1100px;
+  }
+  .video-wrap {
+    position: relative; padding-bottom: 56.25%; background: #0a0a0a; overflow: hidden;
+  }
+  .video-wrap iframe {
+    position: absolute; inset: 0; width: 100%; height: 100%; border: none;
+  }
+
+  /* ── PROJECT PAGE (retouching) ── */
+  .proj-header {
+    padding: clamp(48px, 6vw, 90px) var(--pad) 0;
+    display: flex; align-items: flex-start; gap: 32px; flex-wrap: wrap;
+  }
+  .proj-back {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--muted); transition: color 0.2s; margin-top: 8px; white-space: nowrap;
+  }
+  .proj-back:hover { color: var(--text); }
+  .proj-back svg { width: 13px; height: 13px; stroke: currentColor; fill: none; stroke-width: 1.5; }
+  .proj-title-block { flex: 1; min-width: 200px; }
+  .proj-name {
+    font-family: var(--font-display);
+    font-size: clamp(20px, 3.5vw, 38px); letter-spacing: 0.1em; margin-bottom: 20px;
+  }
+  .proj-desc {
+    margin-bottom: 0;
+    padding: 0 var(--pad) clamp(32px, 4vw, 56px);
+    display: flex; flex-direction: column; gap: 3px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: clamp(24px, 3vw, 40px);
+    margin-bottom: clamp(24px, 3vw, 40px);
+    max-width: 640px;
+  }
+  .proj-desc-line {
+    font-size: 12px; letter-spacing: 0.06em; color: var(--mid); line-height: 1.8;
+  }
+  .proj-desc-line.label {
+    font-size: 10px; letter-spacing: 0.22em; text-transform: uppercase;
+    color: var(--accent); margin-top: 6px;
+  }
+  .proj-images {
+    padding: 0 var(--pad) clamp(80px, 10vw, 140px);
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .proj-images img { width: 100%; height: auto; display: block; }
+
+  /* missing image placeholder */
+  .proj-placeholder {
+    background: var(--border);
+    aspect-ratio: 16/9;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+  }
+  .proj-placeholder span {
+    font-size: 10px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--muted);
+  }
+
+  /* ── PAGE HEADER (seen around) ── */
+  .pg-header {
+    padding: clamp(48px, 6vw, 80px) var(--pad) clamp(24px, 3vw, 40px);
+    text-align: center;
+  }
+  .pg-title {
+    font-family: var(--font-display);
+    font-size: clamp(20px, 3vw, 36px); letter-spacing: 0.2em; text-transform: uppercase; margin-bottom: 12px;
+  }
+  .pg-sub {
+    font-size: 11px; letter-spacing: 0.24em; text-transform: uppercase; color: var(--mid); margin-bottom: 16px;
+  }
+  .pg-rule { width: 32px; height: 1px; background: var(--accent); margin: 0 auto; }
+
+  /* ── ABOUT ── */
+  .about-wrap {
+    padding: clamp(80px, 11vw, 160px) var(--pad);
+    max-width: 620px; margin: 0 auto; text-align: center;
+  }
+  .about-name {
+    font-family: var(--font-display);
+    font-size: clamp(20px, 3.5vw, 36px); letter-spacing: 0.22em; text-transform: uppercase; margin-bottom: 10px;
+  }
+  .about-role { font-size: 11px; letter-spacing: 0.28em; text-transform: uppercase; color: var(--mid); margin-bottom: 16px; }
+  .about-rule { width: 36px; height: 1px; background: var(--accent); margin: 0 auto 52px; }
+  .about-text { font-weight: 300; font-size: 15px; line-height: 1.9; color: #555; text-align: left; margin-bottom: 20px; }
+  .about-email {
+    display: inline-block; margin-top: 44px;
+    font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase;
+    padding-bottom: 4px; border-bottom: 1px solid var(--accent);
+    transition: color 0.2s, border-color 0.2s;
+  }
+  .about-email:hover { color: var(--accent); border-color: var(--text); }
+
+  /* ── FOOTER ── */
+  footer {
+    padding: 28px var(--pad); border-top: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px;
+  }
+  .footer-copy { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+  .footer-links { display: flex; gap: 24px; }
+  .footer-links button { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); transition: color 0.2s; }
+  .footer-links button:hover { color: var(--text); }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 860px) {
+    .nav-links { display: none; }
+    .nav-ig { display: none; }
+    .nav-mobile-btn { display: block; }
+    .grading-grid { grid-template-columns: 1fr 1fr; gap: 6px; }
+    .masonry { columns: 2 150px; column-gap: 8px; }
+    footer { flex-direction: column; align-items: flex-start; }
+    .grade-proj-videos { max-width: 100%; }
+  }
+  @media (max-width: 520px) {
+    .grading-grid { grid-template-columns: 1fr; }
+    .masonry { columns: 1; }
+    .proj-header, .grade-proj-header { gap: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo-block" onclick="showPage('portfolio')" role="button" tabindex="0"
+       onkeydown="if(event.key==='Enter')showPage('portfolio')">
+    <div class="nav-logo-name">Michele<br>Mielniczuk</div>
+    <div class="nav-logo-sub">Retoucher &amp; Colourist</div>
+  </div>
+
+  <div class="nav-right">
+    <ul class="nav-links">
+      <li><button onclick="showPage('portfolio')" id="nav-portfolio" class="active">Portfolio</button></li>
+      <li><button onclick="showPage('grading')"   id="nav-grading">Grading</button></li>
+      <li><button onclick="showPage('wild')"      id="nav-wild">Seen Around</button></li>
+      <li><button onclick="showPage('about')"     id="nav-about">About me</button></li>
+    </ul>
+    <a href="https://www.instagram.com/michele.mielniczuk" target="_blank" rel="noopener" class="nav-ig" aria-label="Instagram">
+      <svg viewBox="0 0 24 24">
+        <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/>
+        <circle cx="12" cy="12" r="4"/>
+        <circle cx="17.5" cy="6.5" r="0.8" fill="#888" stroke="none"/>
+      </svg>
+    </a>
+    <button class="nav-mobile-btn" onclick="toggleMobileMenu()" aria-label="Menu">
+      <svg viewBox="0 0 24 24">
+        <line x1="3" y1="6"  x2="21" y2="6"/>
+        <line x1="3" y1="12" x2="21" y2="12"/>
+        <line x1="3" y1="18" x2="21" y2="18"/>
+      </svg>
+    </button>
+  </div>
+</nav>
+
+<div class="mobile-menu" id="mobile-menu">
+  <button onclick="showPage('portfolio');closeMobile()">Portfolio</button>
+  <button onclick="showPage('grading');closeMobile()">Grading</button>
+  <button onclick="showPage('wild');closeMobile()">Seen Around</button>
+  <button onclick="showPage('about');closeMobile()">About me</button>
+</div>
+
+<!-- PORTFOLIO -->
+<main class="page active" id="page-portfolio">
+  <div class="masonry" id="portfolio-grid"></div>
+  <footer>
+    <span class="footer-copy">All content Copyright © Michele Mielniczuk. No reproduction permitted</span>
+    <div class="footer-links">
+      <button onclick="showPage('portfolio')">Portfolio</button>
+      <button onclick="showPage('grading')">Grading</button>
+      <button onclick="showPage('wild')">Seen Around</button>
+      <button onclick="showPage('about')">About me</button>
+    </div>
+  </footer>
+</main>
+
+<!-- PORTFOLIO PROJECT PAGE -->
+<main class="page" id="page-project">
+  <div class="proj-header">
+    <button class="proj-back" onclick="showPage('portfolio')">
+      <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+      All work
+    </button>
+    <div class="proj-title-block">
+      <div class="proj-name" id="proj-name"></div>
+    </div>
+  </div>
+  <div class="proj-desc" id="proj-desc"></div>
+  <div class="proj-images" id="proj-images"></div>
+  <footer>
+    <span class="footer-copy">All content Copyright © Michele Mielniczuk. No reproduction permitted</span>
+    <div class="footer-links">
+      <button onclick="showPage('portfolio')">Portfolio</button>
+      <button onclick="showPage('grading')">Grading</button>
+      <button onclick="showPage('wild')">Seen Around</button>
+      <button onclick="showPage('about')">About me</button>
+    </div>
+  </footer>
+</main>
+
+<!-- GRADING -->
+<main class="page" id="page-grading">
+  <div class="grading-grid" id="grading-grid"></div>
+  <footer>
+    <span class="footer-copy">All content Copyright © Michele Mielniczuk. No reproduction permitted</span>
+    <div class="footer-links">
+      <button onclick="showPage('portfolio')">Portfolio</button>
+      <button onclick="showPage('grading')">Grading</button>
+      <button onclick="showPage('wild')">Seen Around</button>
+      <button onclick="showPage('about')">About me</button>
+    </div>
+  </footer>
+</main>
+
+<!-- GRADING PROJECT PAGE -->
+<main class="page" id="page-grade-project">
+  <div class="grade-proj-header">
+    <button class="grade-proj-back" onclick="showPage('grading')">
+      <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+      Grading
+    </button>
+    <div class="grade-proj-title">
+      <div class="grade-proj-name" id="grade-proj-name"></div>
+    </div>
+  </div>
+  <div class="grade-desc" id="grade-desc"></div>
+  <div class="grade-proj-videos" id="grade-proj-videos"></div>
+  <footer>
+    <span class="footer-copy">All content Copyright © Michele Mielniczuk. No reproduction permitted</span>
+    <div class="footer-links">
+      <button onclick="showPage('portfolio')">Portfolio</button>
+      <button onclick="showPage('grading')">Grading</button>
+      <button onclick="showPage('wild')">Seen Around</button>
+      <button onclick="showPage('about')">About me</button>
+    </div>
+  </footer>
+</main>
+
+<!-- SEEN AROUND -->
+<main class="page" id="page-wild">
+  <div class="pg-header">
+    <div class="pg-title">Seen Around</div>
+    <div class="pg-sub">Work spotted out in the world</div>
+    <div class="pg-rule"></div>
+  </div>
+  <div class="masonry" id="wild-grid"></div>
+  <footer>
+    <span class="footer-copy">All content Copyright © Michele Mielniczuk. No reproduction permitted</span>
+    <div class="footer-links">
+      <button onclick="showPage('portfolio')">Portfolio</button>
+      <button onclick="showPage('grading')">Grading</button>
+      <button onclick="showPage('wild')">Seen Around</button>
+      <button onclick="showPage('about')">About me</button>
+    </div>
+  </footer>
+</main>
+
+<!-- ABOUT -->
+<main class="page" id="page-about">
+  <div class="about-wrap">
+    <div class="about-name">Michele Mielniczuk</div>
+    <div class="about-role">Retoucher &amp; Colourist · Sydney</div>
+    <div class="about-rule"></div>
+    <p class="about-text">I'm a high-end retoucher and motion colourist based in Sydney. My work focuses on refined, high-quality post-production, combining a strong eye for detail with a deep understanding of colour. I also integrate AI where relevant, supporting both creative outcomes and efficient workflows.</p>
+    <p class="about-text">I'm currently working as a freelancer, and I'm open to new opportunities. Feel free to reach out to collaborate or connect.</p>
+    <a href="mailto:michele.mielniczuk@gmail.com" class="about-email">michele.mielniczuk@gmail.com</a>
+  </div>
+  <footer>
+    <span class="footer-copy">All content Copyright © Michele Mielniczuk. No reproduction permitted</span>
+    <div class="footer-links">
+      <button onclick="showPage('portfolio')">Portfolio</button>
+      <button onclick="showPage('grading')">Grading</button>
+      <button onclick="showPage('wild')">Seen Around</button>
+      <button onclick="showPage('about')">About me</button>
+    </div>
+  </footer>
+</main>
+
+<script>
+// ─────────────────────────────────────────────────────────
+// DATA
+// cover: currently using Wix CDN — will be replaced with
+//        your own hosted images once files are uploaded.
+//        Projects with cover: null show a placeholder.
+// ─────────────────────────────────────────────────────────
+
+const WIX = 'https://static.wixstatic.com/media/';
+
+const projects = [
+  {
+    id: 'harvey-norman-prize-produce',
+    name: 'Harvey Norman — Prize Produce',
+    cover: WIX + '0bf00a_614f422d5a204027a431ba97068b78cb~mv2.jpg/v1/fit/w_960,h_1280,q_90,enc_avif,quality_auto/0bf00a_614f422d5a204027a431ba97068b78cb~mv2.jpg',
+    images: [WIX + '0bf00a_614f422d5a204027a431ba97068b78cb~mv2.jpg/v1/fill/w_1600,q_90,enc_avif,quality_auto/0bf00a_614f422d5a204027a431ba97068b78cb~mv2.jpg'],
+    desc: ['Retouching done for Harvey Norman Prize Produce 2024','Agency: News Corp Australia','Photographer: Anson Smart','CaptureLab']
+  },
+  {
+    id: 'domayne-future-classic',
+    name: 'Domayne — Future Classic',
+    cover: WIX + '0bf00a_4a3cd122c58b46708e58451d2f0d8417~mv2.jpg/v1/fit/w_960,h_640,q_90,enc_avif,quality_auto/0bf00a_4a3cd122c58b46708e58451d2f0d8417~mv2.jpg',
+    images: [WIX + '0bf00a_4a3cd122c58b46708e58451d2f0d8417~mv2.jpg/v1/fill/w_1600,q_90,enc_avif,quality_auto/0bf00a_4a3cd122c58b46708e58451d2f0d8417~mv2.jpg'],
+    desc: ['Retouching done for Domayne Australia — Future Classic 2025','Agency: News Corp Australia','Photographer: Anson Smart','CaptureLab']
+  },
+  {
+    id: 'elizabeth-arden',
+    name: 'Elizabeth Arden',
+    cover: WIX + '0bf00a_a0ded65e234d43acab28f923d53d7e99~mv2.jpg/v1/fit/w_960,h_1440,q_90,enc_avif,quality_auto/0bf00a_a0ded65e234d43acab28f923d53d7e99~mv2.jpg',
+    images: [WIX + '0bf00a_a0ded65e234d43acab28f923d53d7e99~mv2.jpg/v1/fill/w_1600,q_90,enc_avif,quality_auto/0bf00a_a0ded65e234d43acab28f923d53d7e99~mv2.jpg'],
+    desc: ["Retouching done for Elizabeth Arden — Red Door × Mother's Day 2023",'Creative Agency: Emotive','Photographer: Nicole Bentley','CaptureLab']
+  },
+  {
+    id: 'alex-perry-bridal-25',
+    name: 'Alex Perry — Bridal SS25',
+    cover: WIX + '0bf00a_0de85405ade34611855dfdb80b223b56~mv2.jpg/v1/fit/w_960,h_1440,q_90,enc_avif,quality_auto/0bf00a_0de85405ade34611855dfdb80b223b56~mv2.jpg',
+    images: [WIX + '0bf00a_0de85405ade34611855dfdb80b223b56~mv2.jpg/v1/fill/w_1600,q_90,enc_avif,quality_auto/0bf00a_0de85405ade34611855dfdb80b223b56~mv2.jpg'],
+    desc: ['Retouching for Alex Perry Bridal Spring Summer 25','Photographer: Trevor Stones','CaptureLab']
+  },
+  {
+    id: 'paspaley-full-moon',
+    name: 'Paspaley — Full Moon Rising',
+    cover: WIX + '0bf00a_954573ba4f2b45c99b8fa53efd5e98b4~mv2.jpg/v1/fit/w_960,h_730,q_90,enc_avif,quality_auto/0bf00a_954573ba4f2b45c99b8fa53efd5e98b4~mv2.jpg',
+    images: [WIX + '0bf00a_954573ba4f2b45c99b8fa53efd5e98b4~mv2.jpg/v1/fill/w_1600,q_90,enc_avif,quality_auto/0bf00a_954573ba4f2b45c99b8fa53efd5e98b4~mv2.jpg'],
+    desc: ['Retouching done for Paspaley Pearls — Full Moon Rising','Agency: 72 and Sunny','Photographer: Nick Leary','CaptureLab']
+  },
+  {
+    id: 'king-living',
+    name: 'King Living',
+    cover: WIX + '0bf00a_bb9e76d60d6342d290fef237987a6a08~mv2.jpg/v1/fit/w_960,h_1200,q_90,enc_avif,quality_auto/0bf00a_bb9e76d60d6342d290fef237987a6a08~mv2.jpg',
+    images: [WIX + '0bf00a_bb9e76d60d6342d290fef237987a6a08~mv2.jpg/v1/fill/w_1600,q_90,enc_avif,quality_auto/0bf00a_bb9e76d60d6342d290fef237987a6a08~mv2.jpg'],
+    desc: ['Retouching for King Living','March 2024','CaptureLab']
+  },
+  {
+    id: 'lg-aafw',
+    name: 'LG × AFW',
+    cover: WIX + '0bf00a_708caf17a3184154803a3cd629bd062d~mv2.jpg/v1/fit/w_960,h_666,q_90,enc_avif,quality_auto/0bf00a_708caf17a3184154803a3cd629bd062d~mv2.jpg',
+    images: [WIX + '0bf00a_708caf17a3184154803a3cd629bd062d~mv2.jpg/v1/fill/w_1600,q_90,enc_avif,quality_auto/0bf00a_708caf17a3184154803a3cd629bd062d~mv2.jpg'],
+    desc: ['Retouching done for Australian Fashion Week × LG 2023','Agency: News Corp Australia','CaptureLab']
+  },
+  {
+    id: 'dyson',
+    name: 'Harvey Norman — House of Dyson',
+    cover: WIX + '0bf00a_afa2dbb079ed443398f34107702ef0e3~mv2.jpg/v1/fit/w_960,h_1280,q_90,enc_avif,quality_auto/0bf00a_afa2dbb079ed443398f34107702ef0e3~mv2.jpg',
+    images: [WIX + '0bf00a_afa2dbb079ed443398f34107702ef0e3~mv2.jpg/v1/fill/w_1600,q_90,enc_avif,quality_auto/0bf00a_afa2dbb079ed443398f34107702ef0e3~mv2.jpg'],
+    desc: ['Retouching for Harvey Norman — House of Dyson 2025','Agency: News Corp Australia','Photographer: Anson Smart','CaptureLab']
+  },
+  {
+    id: 'hn-samsung',
+    name: 'Harvey Norman × Samsung',
+    cover: WIX + '0bf00a_1a16bb6ca5d1425eb6564a798804c479~mv2.jpg/v1/fit/w_960,h_1344,q_90,enc_avif,quality_auto/0bf00a_1a16bb6ca5d1425eb6564a798804c479~mv2.jpg',
+    images: [WIX + '0bf00a_1a16bb6ca5d1425eb6564a798804c479~mv2.jpg/v1/fill/w_1600,q_90,enc_avif,quality_auto/0bf00a_1a16bb6ca5d1425eb6564a798804c479~mv2.jpg'],
+    desc: ['Retouching done for Harvey Norman × Samsung April 2023','Agency: News Corp Australia','Photographer: Anson Smart','CaptureLab']
+  },
+  {
+    id: 'harvey-norman-food-wine',
+    name: 'Harvey Norman — Good Food & Wine',
+    cover: WIX + '0bf00a_1ef96c3f16aa4553870f18bc443034f5~mv2.jpg/v1/fit/w_960,h_666,q_90,enc_avif,quality_auto/0bf00a_1ef96c3f16aa4553870f18bc443034f5~mv2.jpg',
+    images: [WIX + '0bf00a_1ef96c3f16aa4553870f18bc443034f5~mv2.jpg/v1/fill/w_1600,q_90,enc_avif,quality_auto/0bf00a_1ef96c3f16aa4553870f18bc443034f5~mv2.jpg'],
+    desc: ['Retouching done for Harvey Norman — Cooking Good Food & Wine 2025','Agency: News Corp Australia','Photographer: Anson Smart','CaptureLab']
+  },
+  {
+    id: 'kathmandu',
+    name: 'Kathmandu — Biodegradable Jackets',
+    cover: WIX + '0bf00a_a49b4ad6b30b424a9ded022ee1199721~mv2.jpg/v1/fit/w_960,h_922,q_90,enc_avif,quality_auto/0bf00a_a49b4ad6b30b424a9ded022ee1199721~mv2.jpg',
+    images: [WIX + '0bf00a_a49b4ad6b30b424a9ded022ee1199721~mv2.jpg/v1/fill/w_1600,q_90,enc_avif,quality_auto/0bf00a_a49b4ad6b30b424a9ded022ee1199721~mv2.jpg'],
+    desc: ['Creative Retouching done for Kathmandu Biodegradable Jackets','Winter 22','Agency: Special Group NZ','Photographer: Pip Cowley','CaptureLab']
+  },
+  {
+    id: 'bcf',
+    name: 'BCF',
+    cover: WIX + '0bf00a_ca07590d09fb4f6599e99b662fd6e4bb~mv2.jpg/v1/fit/w_960,h_682,q_90,enc_avif,quality_auto/0bf00a_ca07590d09fb4f6599e99b662fd6e4bb~mv2.jpg',
+    images: [WIX + '0bf00a_ca07590d09fb4f6599e99b662fd6e4bb~mv2.jpg/v1/fill/w_1600,q_90,enc_avif,quality_auto/0bf00a_ca07590d09fb4f6599e99b662fd6e4bb~mv2.jpg'],
+    desc: ['Creative Retouching done for BCF','Agency: 72 & Sunny','Photographer: Billy Plummer','CaptureLab']
+  },
+  {
+    id: 'san-remo',
+    name: 'San Remo',
+    cover: WIX + '0bf00a_d6d93c612bca45789ba79af5705d66b5~mv2.jpg/v1/fit/w_960,h_782,q_90,enc_avif,quality_auto/0bf00a_d6d93c612bca45789ba79af5705d66b5~mv2.jpg',
+    images: [WIX + '0bf00a_d6d93c612bca45789ba79af5705d66b5~mv2.jpg/v1/fill/w_1600,q_90,enc_avif,quality_auto/0bf00a_d6d93c612bca45789ba79af5705d66b5~mv2.jpg'],
+    desc: ['Retouching done for San Remo','Creative Agency: Emotive','Photographer: Billy Plummer','sam_i_am_management','CaptureLab']
+  },
+  {
+    id: 'gac-cars',
+    name: 'GAC Cars',
+    cover: WIX + '0bf00a_c0ef707e08cc4466b4280a0bdd260ba3~mv2.jpg/v1/fit/w_960,h_640,q_90,enc_avif,quality_auto/0bf00a_c0ef707e08cc4466b4280a0bdd260ba3~mv2.jpg',
+    images: [WIX + '0bf00a_c0ef707e08cc4466b4280a0bdd260ba3~mv2.jpg/v1/fill/w_1600,q_90,enc_avif,quality_auto/0bf00a_c0ef707e08cc4466b4280a0bdd260ba3~mv2.jpg'],
+    desc: ['Post for the launch of GAC in Australia','Agency: JOY','CaptureLab','Using a mix of custom ComfyUI workflows, curated stock images, and traditional high-end retouching, we created Australian-inspired landscapes and seamlessly integrated the 3D-rendered cars. Crafting realistic shadows, relighting the cars, rebuilding ground planes and refining environments, all delivered at high resolution for OOH.']
+  },
+  { id: 'harvey-norman-dpa',        name: 'Harvey Norman — DPA',                cover: null, images: [], desc: ['Retouching done for Harvey Norman Delicious Produce Awards'] },
+  { id: 'harvey-norman-asko',       name: 'Harvey Norman — Asko',               cover: null, images: [], desc: ['Retouching done for Harvey Norman Asko campaign'] },
+  { id: 'harvey-norman-floor-care', name: 'Harvey Norman — Floor Care',         cover: null, images: [], desc: ['Retouching done for Harvey Norman Floor Care campaign'] },
+  { id: 'alex-perry-resort-24',     name: 'Alex Perry — Resort 24',             cover: null, images: [], desc: ['Retouching done for Alex Perry Resort 24 collection'] },
+  { id: 'australian-ballet',        name: 'The Australian Ballet — Anna Karenina', cover: null, images: [], desc: ['Retouching done for The Australian Ballet — Anna Karenina'] },
+  { id: 'skinstitut',               name: 'Skinstitut',                         cover: null, images: [], desc: ['Retouching done for Skinstitut'] },
+  { id: 'laser-clinics',            name: 'Laser Clinics Australia',            cover: null, images: [], desc: ['Retouching done for Laser Clinics Australia'] },
+  { id: 'sokyo',                    name: 'Sokyo — March 2022',                 cover: null, images: [], desc: ['Retouching done for Sokyo restaurant, March 2022'] },
+];
+
+// ── Grading ───────────────────────────────────────────────
+const gradingProjects = [
+  { id: 'kinnon-by-romy',  name: 'Kinnon by Romy',
+    thumb: 'Kinnon_thumbnail.jpg',
+    videos: ['J1c0qKEGZOU'],
+    desc: ['Colour grading for Kinnon by Romy','Director: Romy Frydman','DOP: Anthony Rose','Edit: Shaun Sprowles','CaptureLab'] },
+  { id: 'trenery',         name: 'Trenery',
+    thumb: 'Trenery_thumbnail.jpg',
+    videos: ['sCVZE7mFQBg', '-UFel2YIklM', 'lxaR4j_AGKU'],
+    desc: ['Colour grading for Trenery — Cape Town','Agency: Unit1creative','CaptureLab'] },
+  { id: 'sheridan-beach',  name: 'Sheridan',
+    thumb: 'Sheridan_Beach_thumbnail.jpg',
+    videos: ['O9EUEibElWM'],
+    desc: ['Colour grading done for Sheridan Australia — Sheridan Beach SS24','Edit: Shaun Sprowles','CaptureLab'] },
+  { id: 'sheridan-bed',    name: 'Sheridan',
+    thumb: 'sheridan_bed_thumbnail.jpg',
+    videos: ['JpUXyY_wj6A'],
+    desc: ['Colour grading for Sheridan Bed campaign'] },
+  { id: 'paspaley-ncl24',  name: 'Paspaley',
+    thumb: 'Paspaley_thumbnail.jpg',
+    videos: ['9jOnfZg2f_g'],
+    desc: ['Colour grading for Paspaley NCL24'] },
+  { id: 'tafe-nsw',        name: 'TAFE NSW',
+    thumb: 'TAFE_thumbnail.jpg',
+    videos: ['0ae0LpguQL8', 'M23pIG4scRs'],
+    desc: ['Colour grading for TAFE NSW'] },
+  { id: 'witchery',        name: 'Witchery',
+    thumb: 'Witchery_thumbnail.jpg',
+    videos: ['JjuLoB7SBG8'],
+    desc: ['Colour grading for Witchery'] },
+  { id: 'mimco',           name: 'Mimco',
+    thumb: 'Mimco_thumbnail.jpg',
+    videos: [],
+    desc: ['Colour grading for Mimco'] },
+];
+
+// ── In the Wild / Seen Around ─────────────────────────────
+const WX = 'https://static.wixstatic.com/media/';
+const wildImages = [
+  WX + '0bf00a_3fba7c27a32f4096861384989c7bebb8~mv2.jpg/v1/fill/w_622,h_784,q_90,enc_avif,quality_auto/0bf00a_3fba7c27a32f4096861384989c7bebb8~mv2.jpg',
+  WX + '0bf00a_47b6ff9ddf324c19a45d3d7da22d0172~mv2.jpg/v1/fill/w_1200,h_560,q_90,enc_avif,quality_auto/0bf00a_47b6ff9ddf324c19a45d3d7da22d0172~mv2.jpg',
+  WX + '0bf00a_64ae56e432d24353bfdba77ff503841d~mv2.jpg/v1/fill/w_442,h_784,q_90,enc_avif,quality_auto/0bf00a_64ae56e432d24353bfdba77ff503841d~mv2.jpg',
+  WX + '0bf00a_dcccd0437c2046de868ac530dab35826~mv2.png/v1/fill/w_470,h_838,q_90,enc_avif,quality_auto/0bf00a_dcccd0437c2046de868ac530dab35826~mv2.png',
+  WX + '0bf00a_a8c7dec032344f98a8227b12812897e0~mv2.png/v1/fill/w_470,h_838,q_90,enc_avif,quality_auto/0bf00a_a8c7dec032344f98a8227b12812897e0~mv2.png',
+  WX + '0bf00a_b7b47fa74bcd4fd3a0c8cc0fe3384ac1~mv2.jpg/v1/fill/w_650,h_838,q_90,enc_avif,quality_auto/0bf00a_b7b47fa74bcd4fd3a0c8cc0fe3384ac1~mv2.jpg',
+  WX + '0bf00a_83a384716ad548f99a125259b49181cd~mv2.jpg/v1/fill/w_628,h_838,q_90,enc_avif,quality_auto/0bf00a_83a384716ad548f99a125259b49181cd~mv2.jpg',
+  WX + '0bf00a_eeaea6c35f5645b18696399cbd39c52d~mv2.jpg/v1/fill/w_914,h_686,q_90,enc_avif,quality_auto/0bf00a_eeaea6c35f5645b18696399cbd39c52d~mv2.jpg',
+  WX + '0bf00a_08d2f6a4604b4b3aa4a44ccf1dd93208~mv2.jpg/v1/fill/w_916,h_686,q_90,enc_avif,quality_auto/0bf00a_08d2f6a4604b4b3aa4a44ccf1dd93208~mv2.jpg',
+  WX + '0bf00a_8bf480d1ee0f424ebdc5ae4753471d87~mv2.jpg/v1/fill/w_920,h_686,q_90,enc_avif,quality_auto/0bf00a_8bf480d1ee0f424ebdc5ae4753471d87~mv2.jpg',
+  WX + '0bf00a_0f5d04016adc4940b259766b8ced2a0d~mv2.png/v1/fill/w_1200,h_680,q_90,enc_avif,quality_auto/0bf00a_0f5d04016adc4940b259766b8ced2a0d~mv2.png',
+  WX + '0bf00a_3dc781782aff4b9480a0e91f7cf75c5a~mv2.jpg/v1/fill/w_632,h_842,q_90,enc_avif,quality_auto/0bf00a_3dc781782aff4b9480a0e91f7cf75c5a~mv2.jpg',
+];
+
+// ── Render helpers ────────────────────────────────────────
+function descHTML(lines, prefix) {
+  if (!lines || !lines.length) return '';
+  prefix = prefix || 'proj';
+  return lines.map((line, i) => {
+    if (i === 0) return `<div class="${prefix}-desc-line">${line}</div>`;
+    const colon = line.indexOf(':');
+    if (colon > -1) {
+      const lbl = line.slice(0, colon).trim();
+      const val = line.slice(colon + 1).trim();
+      return `<div class="${prefix}-desc-line label">${lbl}</div><div class="${prefix}-desc-line">${val}</div>`;
+    }
+    return `<div class="${prefix}-desc-line">${line}</div>`;
+  }).join('');
+}
+
+function placeholder() {
+  return `<div class="proj-placeholder"><span>Images coming soon</span></div>`;
+}
+
+// ── Render grids ──────────────────────────────────────────
+function renderPortfolio() {
+  document.getElementById('portfolio-grid').innerHTML =
+    projects.map(p => `
+      <div class="masonry-item" onclick="showProject('${p.id}')" role="button" tabindex="0"
+           onkeydown="if(event.key==='Enter')showProject('${p.id}')">
+        ${p.cover
+          ? `<img src="${p.cover}" alt="${p.name}" loading="lazy">`
+          : placeholder()}
+        <div class="masonry-overlay"><div class="masonry-label">${p.name}</div></div>
+      </div>
+    `).join('');
+}
+
+function renderGrading() {
+  document.getElementById('grading-grid').innerHTML =
+    gradingProjects.map(g => `
+      <div class="grade-card"
+           onclick="showGradingProject('${g.id}')"
+           role="button" tabindex="0"
+           onkeydown="if(event.key==='Enter')showGradingProject('${g.id}')">
+        <img src="${g.thumb}" alt="${g.name}" loading="lazy">
+        <div class="grade-card-play">
+          <div class="grade-card-play-btn">
+            <svg viewBox="0 0 20 20"><polygon points="5,3 17,10 5,17"/></svg>
+          </div>
+        </div>
+      </div>
+    `).join('');
+}
+
+function renderWild() {
+  document.getElementById('wild-grid').innerHTML =
+    wildImages.map(src => `
+      <div class="masonry-item" style="cursor:default;">
+        <img src="${src}" alt="" loading="lazy">
+      </div>
+    `).join('');
+}
+
+// ── Show project ──────────────────────────────────────────
+function showProject(id) {
+  const p = projects.find(x => x.id === id);
+  if (!p) return;
+  document.getElementById('proj-name').textContent = p.name;
+  document.getElementById('proj-desc').innerHTML = descHTML(p.desc, 'proj');
+  document.getElementById('proj-images').innerHTML = p.images.length
+    ? p.images.map(src => `<img src="${src}" alt="${p.name}" loading="lazy">`).join('')
+    : placeholder();
+  showPage('project');
+}
+
+function showGradingProject(id) {
+  const g = gradingProjects.find(x => x.id === id);
+  if (!g) return;
+  document.getElementById('grade-proj-name').textContent = g.name;
+  document.getElementById('grade-desc').innerHTML = descHTML(g.desc, 'grade');
+  document.getElementById('grade-proj-videos').innerHTML = g.videos.length
+    ? g.videos.map(vid => `
+        <div class="video-wrap">
+          <iframe src="https://www.youtube.com/embed/${vid}"
+                  loading="lazy" allowfullscreen title="${g.name}"></iframe>
+        </div>
+      `).join('')
+    : `<p style="color:var(--muted);font-size:13px;letter-spacing:0.05em;">Video coming soon.</p>`;
+  showPage('grade-project');
+}
+
+// ── Page routing ──────────────────────────────────────────
+function showPage(page) {
+  document.querySelectorAll('.page').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.nav-links button').forEach(el => el.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  const navMap = { 'project': 'portfolio', 'grade-project': 'grading' };
+  const navId = navMap[page] || page;
+  const navBtn = document.getElementById('nav-' + navId);
+  if (navBtn) navBtn.classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}
+
+function toggleMobileMenu() { document.getElementById('mobile-menu').classList.toggle('open'); }
+function closeMobile()       { document.getElementById('mobile-menu').classList.remove('open'); }
+
+// ── Init ──────────────────────────────────────────────────
+renderPortfolio();
+renderGrading();
+renderWild();
+</script>
+</body>
+</html>
